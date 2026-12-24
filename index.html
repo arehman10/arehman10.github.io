@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stata tools by Attique Ur Rehman</title>
+<meta name="description" content="Stata commands by Attique Ur Rehman, with install lines, versions and demos: doai, askdo, suso, esqc_gps and surveye.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="name" href="https://sites.google.com/view/attique-ur-rehman">Attique Ur Rehman</a>
+    <nav>
+      <a href="https://sites.google.com/view/attique-ur-rehman/research">Research</a>
+      <a href="https://sites.google.com/view/attique-ur-rehman/cv">CV</a>
+      <a href="https://github.com/arehman10">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<h1>Stata tools</h1>
+<p class="intro">These are the Stata commands I maintain. To try one, paste its install line into Stata’s Command window. Then type <code>help</code> and the command’s name.</p>
+
+<h2>For writing do-files</h2>
+
+<article id="doai">
+  <div class="text">
+    <h3>doai <small>version <span class="version" data-ado="doai/main/files/doai.ado">1.1.0</span></small></h3>
+    <p>Checks a do-file while you type and marks likely mistakes on their lines, such as a comparison that quietly keeps missing values. The checks run on your computer. If you have Claude Code or Codex, you can also ask it to review the file.</p>
+    <pre class="install"><code>net install doai, from("https://raw.githubusercontent.com/<wbr>arehman10/doai/main/")</code></pre>
+    <p class="needs">Needs Stata 17 or later. It marks lines inside Stata’s own editor on Windows. On Mac and Linux it opens a separate editor, which is still a preview.</p>
+    <p class="links"><a href="https://arehman10.github.io/doai/">Watch the demo</a> <a href="https://github.com/arehman10/doai">Code and guide</a></p>
+  </div>
+  <a class="picture" href="https://arehman10.github.io/doai/"><img src="img/doai.jpg" width="1200" height="675" alt="Stata’s Do-file Editor with warnings beside the code, and a review by Claude next to it. Opens the demo film."></a>
+</article>
+
+<article id="askdo">
+  <div class="text">
+    <h3>askdo <small>version <span class="version" data-ado="askdo/main/askdo.ado">0.8.2</span></small></h3>
+    <p>Turns a question typed in Stata into a do-file you can read, change and run again. OpenAI or Claude writes the code. The dashboard and table commands run entirely in Stata.</p>
+    <pre class="install"><code>net install askdo, from("https://raw.githubusercontent.com/<wbr>arehman10/askdo/main")</code></pre>
+    <p class="needs">Needs Stata 19 or later with Java 17. Questions to OpenAI or Claude need your own key.</p>
+    <p class="links"><a href="demo/askdo.html">Open this dashboard</a> <a href="https://github.com/arehman10/askdo">Code and guide</a></p>
+  </div>
+  <a class="picture" href="demo/askdo.html"><img src="img/askdo.jpg" width="1200" height="850" loading="lazy" alt="A dashboard made by askdo from invented survey data. Opens the dashboard."></a>
+</article>
+
+<h2>For running surveys</h2>
+
+<article id="suso">
+  <div class="text">
+    <h3>suso <small>version <span class="version" data-ado="survey_solutions_api/main/install/suso.ado">1.7.43</span></small></h3>
+    <p>Connects Stata to Survey Solutions. Load assignments and interviews as datasets, download exports, approve or reject interviews, and check interview timing from the paradata.</p>
+    <pre class="install"><code>ssc install suso</code></pre>
+    <p class="needs">Needs Stata 14.2 or later with Java 11, and an API user on your Survey Solutions server.</p>
+    <p class="links"><a href="https://github.com/arehman10/survey_solutions_api">Code and guide</a> <a href="https://ideas.repec.org/c/boc/bocode/s459765.html">SSC page</a></p>
+  </div>
+<pre class="example"><code><i>* interviews waiting for review, as a dataset</i>
+suso interview list, status(Completed) all
+
+<i>* send one back with a comment</i>
+suso interview reject, id(&lt;interview id&gt;) ///
+    comment(<b>"GPS off-square; please revisit"</b>)
+
+<i>* flag interviews worth a second look</i>
+suso paradata get
+suso paradata flags</code></pre>
+</article>
+
+<article id="esqc_gps">
+  <div class="text">
+    <h3>esqc_gps <small>version <span class="version" data-ado="esqc_gps/main/esqc_gps.ado">1.2.0</span></small></h3>
+    <p>Checks each interview’s GPS point against administrative boundaries. It flags points outside the country and points that don’t match the region or town recorded in the interview. You can ask for an AI review of the unclear ones.</p>
+    <pre class="install"><code>net install esqc_gps, from("https://raw.githubusercontent.com/<wbr>arehman10/esqc_gps/main/")</code></pre>
+    <p class="needs">Needs Stata 16 or later, Java 11, and Python 3.10 with <a href="https://github.com/arehman10/esqc_gps#requirements">a few packages</a>. You supply the boundary file.</p>
+    <p class="links"><a href="https://github.com/arehman10/esqc_gps">Code and guide</a></p>
+  </div>
+<pre class="example"><code>use <b>"export.dta"</b>, clear
+
+esqc_gps, shapefile(<b>"WB_GAD_ADM2.zip"</b>) ///
+    country(<b>"Australia"</b>) ///
+    latitude(gps__Latitude) ///
+    longitude(gps__Longitude) ///
+    admin1(a3a) admin2(a3x)
+
+<i>* 1 = needs a look</i>
+tabulate esqc_gps_flag</code></pre>
+</article>
+
+<article id="surveye">
+  <div class="text">
+    <h3>surveye <small>version <span class="version" data-ado="SurvEye/main/surveye.ado">2.3.5</span></small></h3>
+    <p>Turns a questionnaire and its Stata data into one HTML dashboard. People can filter it in a browser, and they don’t need Stata. It reads Survey Solutions and SurveyCTO questionnaires.</p>
+    <pre class="install"><code>ssc install surveye</code></pre>
+    <p class="needs">Needs Stata 16 or later with Java.</p>
+    <p class="links"><a href="demo/surveye.html">Open this dashboard</a> <a href="https://github.com/arehman10/SurvEye">Code and guide</a> <a href="https://ideas.repec.org/c/boc/bocode/s459823.html">SSC page</a></p>
+  </div>
+  <a class="picture" href="demo/surveye.html"><img src="img/surveye.jpg" width="1200" height="685" loading="lazy" alt="A dashboard made by surveye from 240 invented interviews. Opens the dashboard."></a>
+</article>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Both dashboards use invented data. Version numbers are the latest on GitHub; the copy on SSC may be older.</p>
+    <p>Something broken? Open an issue on the tool’s GitHub page.</p>
+  </div>
+</footer>
+
+<script src="page.js"></script>
+</body>
+</html>
